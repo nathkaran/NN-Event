@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nine night Event | Premium Event Booking</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="toast">Action Successful!</div>
+
+    <div id="cart-sidebar" style="position:fixed; right:-400px; top:0; width:350px; height:100%; background:var(--card-bg); z-index:3000; transition:0.4s; padding:25px; box-shadow:-10px 0 30px rgba(0,0,0,0.5); display:flex; flex-direction:column;">
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #333; padding-bottom:15px;">
+            <h3>Your Cart</h3>
+            <button onclick="toggleCart()" style="background:none; border:none; color:white; font-size:1.5rem; cursor:pointer;">&times;</button>
+        </div>
+        <div id="cart-items" style="flex:1; overflow-y:auto; padding:20px 0;"></div>
+        <div style="border-top:1px solid #333; padding-top:20px;">
+            <div style="display:flex; justify-content:space-between; margin-bottom:15px; font-weight:bold;">
+                <span>Total:</span>
+                <span id="cart-total">₹0</span>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button onclick="clearCart()" style="flex:1; background:none; border:1px solid #ff4d4d; color:#ff4d4d; padding:10px; border-radius:12px; cursor:pointer; font-weight:bold;">Clear Cart</button>
+                <button class="main-btn" onclick="checkout()" style="flex:2; margin-top:0;">Checkout</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="auth-container" class="flex-center hidden" style="position:fixed; top:0; left:0; width:100%; height:100%; z-index:2000; background:rgba(0,0,0,0.9); backdrop-filter: blur(10px);">
+        <div id="login-card" class="glass-card">
+            <h2 class="logo"><img src="Nine_Night_Event.JPEG" alt="Logo" style="height: 40px; border-radius: 5px; position:fixed;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Nine<span>Nights</span>Event</h2>
+            <p style="color: var(--text-muted); margin: 10px 0 25px;">Login to explore mandatory details</p>
+            <form id="loginForm">
+                <input type="email" id="logEmail" placeholder="Email Address" required>
+                <input type="password" id="logPass" placeholder="Password" required>
+                <button type="submit" class="main-btn">Secure Login</button>
+            </form>
+            <p style="margin-top:25px; font-size: 0.85rem; color: var(--text-muted);">Don't have an account? 
+                <a href="#" onclick="toggleAuth('signup')" style="color:var(--primary); text-decoration: none; font-weight: bold;">Sign Up Free</a>
+            </p>
+            <button onclick="toggleAuth('close')" style="background:none; border:none; color:white; margin-top:15px; cursor:pointer; opacity:0.6;">Close</button>
+        </div>
+
+        <div id="signup-card" class="glass-card hidden">
+            <h2 class="logo"><img src="Nine_Night_Event.JPEG" alt="Logo" style="height: 40px; border-radius: 5px; position:fixed;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Nine<span>Night</span>Event</h2>
+            <p style="color: var(--text-muted); margin: 5px 0 15px;">Create your account</p>
+            <form id="signupForm">
+                <input type="text" id="signName" placeholder="Full Name" required>
+                <div style="display: flex; gap: 10px;">
+                    <input type="email" id="signEmail" placeholder="Email" required>
+                    <input type="tel" id="signPhone" placeholder="Phone" required>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <input type="text" id="signPincode" placeholder="Pincode" required pattern="[0-9]{6}">
+                    <input type="text" id="signCity" placeholder="City" required>
+                </div>
+                <select id="signRegion" required style="width: 100%; padding: 12px 14px; margin: 8px 0; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.03); color: white; outline: none; transition: 0.3s; font-size: 0.85rem; cursor: pointer;">
+						
+						<option value="" disabled selected style="background: #161618;">Select Region / State</option>
+                    <option value="Andhra Pradesh" style="background: #161618;">Andhra Pradesh</option>
+                    <option value="Delhi" style="background: #161618;">Delhi</option>
+                   <option value="Goa" style="background: #161618;">Goa</option>
+                    <option value="Gujarat" style="background: #161618;">Gujarat</option>
+                   <option value="Karnataka" style="background: #161618;">Karnataka</option>
+                    <option value="Maharashtra" style="background: #161618;">Maharashtra</option>
+                    <option value="Punjab" style="background: #161618;">Punjab</option>
+                    <option value="Rajasthan" style="background: #161618;">Rajasthan</option>
+                    <option value="Tamil Nadu" style="background: #161618;">Tamil Nadu</option>
+                    <option value="Telangana" style="background: #161618;">Telangana</option>
+                    <option value="Uttar Pradesh" style="background: #161618;">Uttar Pradesh</option>
+  				   <option value="West Bengal" style="background: #161618;">West Bengal</option>
+				   
+                </select>
+                <div style="display: flex; gap: 10px;">
+                    <input type="password" id="signPass" placeholder="Password" required>
+                    <input type="password" id="signConfirm" placeholder="Confirm" required>
+                </div>
+                <button type="submit" class="main-btn">Create Account</button>
+            </form>
+            <p style="margin-top:20px; font-size: 0.85rem; color: var(--text-muted);">Already a member? 
+                <a href="#" onclick="toggleAuth('login')" style="color:var(--primary); text-decoration: none; font-weight: bold;">Login Here</a>
+            </p>
+            <button onclick="toggleAuth('close')" style="background:none; border:none; color:white; margin-top:15px; cursor:pointer; opacity:0.6;">Close</button>
+        </div>
+    </div>
+
+    <section id="dashboard-section">
+        <nav class="navbar">
+            <h2 class="logo"><img src="Nine_Night_Event.JPEG" alt="Logo" style="height: 40px; border-radius: 5px; position:fixed;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Nine<span>Night</span>Event</h2>
+            <input type="text" id="eventSearch" class="search-bar" placeholder="Search events, cities, artists...">
+            
+            <div style="display:flex; align-items:center; gap:20px;">
+                <div onclick="toggleCart()" style="cursor:pointer; position:relative; font-size:1.2rem;">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    <span id="cart-count" style="position:absolute; top:-10px; right:-10px; background:var(--primary); color:black; font-size:0.7rem; padding:2px 5px; border-radius:50%; font-weight:bold;">0</span>
+                </div>
+                <div id="nav-auth-buttons">
+                    <button class="logout-btn" onclick="toggleAuth('login')">Login / Sign Up</button>
+                </div>
+            </div>
+        </nav>
+
+        <header style="text-align: center; padding: 60px 20px 20px;">
+            <h1 style="font-size: 3rem; font-weight: 800;">Featured <span style="color:var(--primary)">Events</span></h1>
+            <p style="color: var(--text-muted); margin-top: 10px;">Discover the best shows happening near you.</p>
+        </header>
+
+        <div class="filter-container">
+            <button class="filter-btn active" onclick="filterEvents('All')">All Events</button>
+            <button class="filter-btn" onclick="filterEvents('Music')">Concerts</button>
+            <button class="filter-btn" onclick="filterEvents('Comedy')">Standup Comedy</button>
+            <button class="filter-btn" onclick="filterEvents('Tech')">Tech & Talks</button>
+            <button class="filter-btn" onclick="filterEvents('Theater')">Theater</button>
+        </div>
+
+        <div class="event-grid" id="eventGrid"></div>
+    </section>
+<div id="payment-container" class="flex-center hidden" style="position:fixed; top:0; left:0; width:100%; height:100%; z-index:4000; background:rgba(0,0,0,0.9); backdrop-filter: blur(10px);">
+    <div class="glass-card" style="max-width: 500px;">
+        <h3>Select Payment Method</h3>
+        <div id="payment-methods" style="margin: 20px 0; text-align: left;">
+            <label class="pay-option"><input type="radio" name="pay" value="card" checked onclick="updatePaymentFields('card')"> Credit/Debit Card</label>
+            <label class="pay-option"><input type="radio" name="pay" value="upi" onclick="updatePaymentFields('upi')"> UPI</label>
+            <label class="pay-option"><input type="radio" name="pay" value="wallet" onclick="updatePaymentFields('wallet')"> Digital Wallets</label>
+            <label class="pay-option"><input type="radio" name="pay" value="netbank" onclick="updatePaymentFields('netbank')"> Net Banking</label>
+        </div>
+
+        <div id="dynamic-fields" style="margin-bottom: 20px;">
+            <input type="text" placeholder="Card Number (Dummy)">
+            <div style="display:flex; gap:10px;">
+                <input type="text" placeholder="MM/YY">
+                <input type="password" placeholder="CVV" maxlength="3">
+            </div>
+        </div>
+
+        <button class="main-btn" id="confirm-pay-btn" onclick="processPayment()">Complete Secure Payment</button>
+        <button onclick="togglePayment(false)" style="background:none; border:none; color:white; margin-top:15px; cursor:pointer; opacity:0.6;">Cancel</button>
+    </div>
+</div>
+</div>
+<div id="feedback-container" class="flex-center hidden" style="position:fixed; top:0; left:0; width:100%; height:100%; z-index:5000; background:rgba(0,0,0,0.9); backdrop-filter: blur(10px);">
+    <div class="glass-card" style="max-width: 400px;">
+        <h3>How was your experience?</h3>
+        <div style="font-size: 2rem; margin: 20px 0; cursor: pointer;">
+            <span onclick="setRating(1)">★</span>
+            <span onclick="setRating(2)">★</span>
+            <span onclick="setRating(3)">★</span>
+            <span onclick="setRating(4)">★</span>
+            <span onclick="setRating(5)">★</span>
+        </div>
+        <textarea id="feedback-text" placeholder="Tell us what you liked or how we can improve..." style="width:100%; height:100px; background:rgba(255,255,255,0.03); color:white; border:1px solid #333; border-radius:10px; padding:10px;"></textarea>
+        <button class="main-btn" onclick="submitFeedback()">Submit Feedback</button>
+        <button onclick="toggleFeedback(false)" style="background:none; border:none; color:white; margin-top:15px; cursor:pointer; opacity:0.6;">Maybe Later</button>
+    </div>
+</div>
+    <script>
+        const events = [
+            { id: 1, title: "Sunburn Festival 2026", cat: "Music", city: "Goa", price: 4999, img: "https://i.ytimg.com/vi/We_i5gv6MUs/maxresdefault.jpg" },
+            { id: 2, title: "Global Tech Summit", cat: "Tech", city: "Bangalore", price: 1500, img: "https://currentaffairs.adda247.com/wp-content/uploads/multisite/sites/5/2025/04/10160733/Global-Technology-Summit-GTS-2025-%E2%80%93-Shaping-the-Future-of-Global-Tech.jpg" },
+            { id: 3, title: "Arijit Singh Live", cat: "Music", city: "Delhi", price: 2500, img: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?q=80&w=600" },
+            { id: 4, title: "Romeo & Juliet Play", cat: "Theater", city: "Pune", price: 750, img: "https://images.unsplash.com/photo-1507676184212-d03ab07a01bf?q=80&w=600" },
+            { id: 5, title: "EDM Night Goa", cat: "Music", city: "Goa", price: 1200, img: "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?q=80&w=600" },
+            { id: 6, title: "Bassline Festival", cat: "Music", city: "Hyderabad", price: 1800, img: "https://cdn.happeningnext.com/events7/banners/5ebfd76b1d3437f70d364964f626a15ee5439b9e0c0e44dd4dca8a31f1f20e1d-rimg-w1200-h629-dc010505-gmir?v=1746860592" },
+            { id: 7, title: "Standup with Bassi", cat: "Comedy", city: "Chandigarh", price: 1100, img: "https://images.unsplash.com/photo-1527224857830-43a7acc85260?q=80&w=600" },
+            { id: 8, title: "AI & ML Workshop", cat: "Tech", city: "Online", price: 0, img: "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?q=80&w=600" },
+            { id: 9, title: "The Midnight Drama", cat: "Theater", city: "Kolkata", price: 600, img: "https://tse4.mm.bing.net/th/id/OIP.GQ3MTKJcNQZg7vmmg_to6AAAAA?rs=1&pid=ImgDetMain&o=7&rm=3" },
+            { id: 10, title: "Jazz Evening", cat: "Music", city: "Mumbai", price: 1500, img: "https://images.unsplash.com/photo-1511192336575-5a79af67a629?q=80&w=600" },
+            { id: 11, title: "Startup Hackathon", cat: "Tech", city: "Bangalore", price: 0, img: "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?q=80&w=600" },
+			{ id: 12, title: "Zakir Khan Live", cat: "Comedy", city: "Mumbai", price: 999, img: "data:image/webp;base64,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" },
+            { id: 13, title: "Kathak Dance Fest", cat: "Theater", city: "Jaipur", price: 400, img: "https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?q=80&w=600" },
+            { id: 14, title: "Rock on Stage", cat: "Music", city: "Delhi", price: 2000, img: "https://static.vecteezy.com/system/resources/previews/027/102/856/non_2x/audience-raising-hands-enjoying-live-music-festival-concert-rock-band-performing-on-outdoor-stage-in-spotlight-free-photo.jpg" },
+            { id: 15, title: "Samay Raina Special", cat: "Comedy", city: "Indore", price: 1300, img: "data:image/webp;base64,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" },
+            { id: 16, title: "Web3 Conference", cat: "Tech", city: "Hyderabad", price: 3000, img: "https://images.unsplash.com/photo-1639762681485-074b7f938ba0?q=80&w=600" },
+            { id: 17, title: "Pop Sensation Live", cat: "Music", city: "Kochi", price: 2200, img: "https://images.unsplash.com/photo-1524368535928-5b5e00ddc76b?q=80&w=600" },
+            { id: 18, title: "Improv Comedy Show", cat: "Comedy", city: "Mumbai", price: 600, img: "https://images.unsplash.com/photo-1543807535-eceef0bc6599?q=80&w=600" },
+            { id: 19, title: "Future of AI Expo", cat: "Tech", city: "Noida", price: 4500, img: "https://images.unsplash.com/photo-1677442136019-21780ecad995?q=80&w=600" },
+            { id: 20, title: "Classical acting", cat: "Theater", city: "Bhopal", price: 700, img: "https://images.unsplash.com/photo-1516280440614-37939bbacd81?q=80&w=600" },
+            { id: 21, title: "Coldplay Tribute", cat: "Music", city: "Ahmedabad", price: 1200, img: "https://images.unsplash.com/photo-1429962714451-bb934ecbb4ec?q=80&w=600" },
+            { id: 22, title: "Open Mic Night Pune", cat: "Comedy", city: "Pune", price: 300, img: "https://images.unsplash.com/photo-1585699324551-f6c309eedee6?q=80&w=600" },
+            { id: 23, title: "Cyber Security Meet", cat: "Tech", city: "Chennai", price: 1000, img: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=600" },
+            { id: 24, title: "Folk Music Fest", cat: "Music", city: "Udaipur", price: 900, img: "https://images.unsplash.com/photo-1514320298324-a4a27365a201?q=80&w=600" },
+            { id: 25, title: "Broadway Musical", cat: "Theater", city: "Surat", price: 1100, img: "https://images.unsplash.com/photo-1460723235802-29bd950358e5?q=80&w=600" },
+            { id: 26, title: "Lollapalooza India", cat: "Music", city: "Mumbai", price: 6500, img: "https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?q=80&w=600" },
+            { id: 27, title: "Laugh Riot Lucknow", cat: "Comedy", city: "Lucknow", price: 500, img: "https://images.unsplash.com/photo-1553481187-be93c21490a9?q=80&w=600" },
+            { id: 28, title: "Cloud Computing Expo", cat: "Tech", city: "Online", price: 0, img: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=600" },
+            { id: 29, title: "Drum Circle Workshop", cat: "Music", city: "Goa", price: 400, img: "https://images.unsplash.com/photo-1519892300165-cb5542fb47c7?q=80&w=600" },
+            { id: 30, title: "Classic Opera Night", cat: "Theater", city: "Bangalore", price: 2000, img: "https://images.unsplash.com/photo-1478737270239-2fccd27ee086?q=80&w=600" }
+        ];
+
+        let isLoggedIn = false;
+        let cart = []; 
+
+        function renderEvents(data) {
+            const grid = document.getElementById('eventGrid');
+            grid.innerHTML = "";
+            if(data.length === 0) {
+                grid.innerHTML = `<p style="text-align:center; grid-column: 1/-1; color: var(--text-muted); padding: 50px;">No events found.</p>`;
+                return;
+            }
+            data.forEach(item => {
+                const priceText = item.price === 0 ? "Free Entry" : `₹${item.price}`;
+                grid.innerHTML += `
+                    <div class="event-card">
+                        <div class="img-container">
+                            <span class="category-tag">${item.cat}</span>
+                            <img src="${item.img}" class="card-img" alt="${item.title}">
+                        </div>
+                        <div class="card-body">
+                            <h3>${item.title}</h3>
+                            <p class="card-location"><i class="fa-solid fa-location-dot"></i> ${item.city}</p>
+                            <div class="card-footer">
+                                <span class="price">${priceText}</span>
+                                <button class="book-btn" onclick="handleBooking('${item.title}')">Add to Cart</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+       function handleBooking(title) {
+    if(!isLoggedIn) {
+        alert("Please login first to book tickets!");
+        toggleAuth('login');
+    } else {
+        const item = events.find(e => e.title === title);
+        // Check if item already in cart
+        const existingItem = cart.find(cartItem => cartItem.id === item.id);
+        
+        if (existingItem) {
+            existingItem.quantity += 1;
+        } else {
+            cart.push({ ...item, quantity: 1 });
+        }
+        
+        updateCartUI();
+        showToast(`Added ${title} to cart!`);
+    }
+}
+        function toggleCart() {
+            const sidebar = document.getElementById('cart-sidebar');
+            sidebar.style.right = sidebar.style.right === '0px' ? '-400px' : '0px';
+        }
+
+function updateCartUI() {
+    const container = document.getElementById('cart-items');
+    const count = document.getElementById('cart-count');
+    const total = document.getElementById('cart-total');
+    
+    count.classList.remove('cart-animate');
+    void count.offsetWidth; 
+    count.classList.add('cart-animate');
+
+    // Calculate total items (sum of quantities)
+    const totalItems = cart.reduce((acc, item) => acc + item.quantity, 0);
+    count.innerText = totalItems;
+    
+    container.innerHTML = "";
+    let sum = 0;
+
+    if(cart.length === 0) {
+        container.innerHTML = `<p style="color:var(--text-muted); text-align:center;">Cart is empty</p>`;
+    }
+
+    cart.forEach((item, index) => {
+        const itemTotal = item.price * item.quantity;
+        sum += itemTotal;
+        container.innerHTML += `
+            <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.05); padding:10px; margin-bottom:10px; border-radius:8px;">
+                <div style="flex:1;">
+                    <div style="font-size:0.9rem;">${item.title}</div>
+                    <div style="color:var(--primary); font-weight:bold;">₹${item.price}</div>
+                </div>
+                
+                <div style="display:flex; align-items:center; gap:10px; margin-right:15px;">
+                    <button onclick="updateQty(${index}, -1)" style="background:#333; border:none; color:white; width:25px; height:25px; border-radius:5px; cursor:pointer;">-</button>
+                    <span style="font-weight:bold; min-width:15px; text-align:center;">${item.quantity}</span>
+                    <button onclick="updateQty(${index}, 1)" style="background:#333; border:none; color:white; width:25px; height:25px; border-radius:5px; cursor:pointer;">+</button>
+                </div>
+
+                <button onclick="removeFromCart(${index})" style="background:none; border:none; color:#ff4d4d; cursor:pointer;"><i class="fa-solid fa-trash"></i></button>
+            </div>
+        `;
+    });
+    total.innerText = `₹${sum}`;
+}
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCartUI();
+        }
+
+        function clearCart() {
+            cart = [];
+            updateCartUI();
+            showToast("Cart cleared!");
+        }
+
+        // Replace your existing checkout() with this:
+function checkout() {
+    if(cart.length === 0) return alert("Cart is empty!");
+    toggleCart(); // Close sidebar
+    togglePayment(true); // Open payment modal
+}
+
+function togglePayment(show) {
+    const container = document.getElementById('payment-container');
+    show ? container.classList.remove('hidden') : container.classList.add('hidden');
+}
+
+function processPayment() {
+    const btn = document.getElementById('confirm-pay-btn');
+    btn.innerText = "Processing...";
+    btn.disabled = true;
+
+    // Simulate payment delay
+    setTimeout(() => {
+        showToast("Payment Successful! Your tickets are booked.");
+        cart = [];
+        updateCartUI();
+        togglePayment(false);
+        btn.innerText = "Complete Secure Payment";
+        btn.disabled = false;
+    }, 2000);
+}
+
+        function toggleAuth(state) {
+            const container = document.getElementById('auth-container');
+            const loginCard = document.getElementById('login-card');
+            const signupCard = document.getElementById('signup-card');
+
+            if (state === 'login') {
+                container.classList.remove('hidden');
+                loginCard.classList.remove('hidden');
+                signupCard.classList.add('hidden');
+            } else if (state === 'signup') {
+                container.classList.remove('hidden');
+                loginCard.classList.add('hidden');
+                signupCard.classList.remove('hidden');
+            } else {
+                container.classList.add('hidden');
+            }
+        }
+
+        function updateUIForLogin(name) {
+            isLoggedIn = true;
+            toggleAuth('close');
+            document.getElementById('nav-auth-buttons').innerHTML = `
+                <span style="margin-right:15px; font-weight:bold; color:var(--primary);">Hi, ${name}</span>
+                <button class="logout-btn" onclick="logout()">Logout</button>
+            `;
+            showToast("Logged in successfully!");
+        }
+
+        function logout() {
+            isLoggedIn = false;
+            cart = [];
+            updateCartUI();
+            document.getElementById('nav-auth-buttons').innerHTML = `<button class="logout-btn" onclick="toggleAuth('login')">Login / Sign Up</button>`;
+            showToast("Logged out!");
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', (e) => { 
+            e.preventDefault(); 
+            updateUIForLogin("User"); 
+        });
+
+        document.getElementById('signupForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const pass = document.getElementById('signPass').value;
+            const confirm = document.getElementById('signConfirm').value;
+            if(pass !== confirm) {
+                alert("Passwords do not match!"); return;
+            }
+            const userData = {
+                name: document.getElementById('signName').value
+            };
+            updateUIForLogin(userData.name);
+        });
+
+        function filterEvents(category) {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.innerText.includes(category) || (category === 'All' && btn.innerText === 'All Events'));
+            });
+            const filtered = category === 'All' ? events : events.filter(e => e.cat === category);
+            renderEvents(filtered);
+        }
+
+        document.getElementById('eventSearch').addEventListener('keyup', function() {
+            let val = this.value.toLowerCase();
+            const searched = events.filter(e => e.title.toLowerCase().includes(val) || e.city.toLowerCase().includes(val) || e.cat.toLowerCase().includes(val));
+            renderEvents(searched);
+        });
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.innerText = message;
+            toast.style.display = 'block';
+            setTimeout(() => { toast.style.display = 'none'; }, 3000);
+        }
+		function updateQty(index, change) {
+    cart[index].quantity += change;
+    
+    // If quantity goes to 0, remove the item
+    if (cart[index].quantity <= 0) {
+        cart.splice(index, 1);
+    }
+    
+    updateCartUI();
+}
+
+// Ensure the checkout button triggers this
+function checkout() {
+    if(cart.length === 0) {
+        alert("Cart is empty!");
+        return;
+    }
+    toggleCart(); 
+    togglePayment(true);
+}
+
+// Switches input fields based on selection
+function updatePaymentFields(method) {
+    const container = document.getElementById('dynamic-fields');
+    if (method === 'card') {
+        container.innerHTML = `
+            <input type="text" placeholder="Card Number (Dummy)">
+            <div style="display:flex; gap:10px;">
+                <input type="text" placeholder="MM/YY">
+                <input type="password" placeholder="CVV" maxlength="3">
+            </div>`;
+    } else if (method === 'upi') {
+        container.innerHTML = `<input type="text" placeholder="Enter UPI ID (e.g., name@upi)">`;
+    } else if (method === 'wallet') {
+        container.innerHTML = `<input type="tel" placeholder="Enter Mobile Number">`;
+    } else if (method === 'netbank') {
+        container.innerHTML = `
+            <select style="width:100%; padding:12px; border-radius:12px; background:rgba(255,255,255,0.03); color:black; border:1px solid #333;">
+                <option>Select Bank</option>
+                <option>SBI</option>
+                <option>HDFC</option>
+                <option>ICICI</option>
+            </select>`;
+    }
+}
+
+// Logic to show/hide the modal
+function togglePayment(show) {
+    const container = document.getElementById('payment-container');
+    show ? container.classList.remove('hidden') : container.classList.add('hidden');
+}
+
+// Final processing
+function processPayment() {
+    const btn = document.getElementById('confirm-pay-btn');
+    const method = document.querySelector('input[name="pay"]:checked').value;
+    const fields = document.getElementById('dynamic-fields');
+    const firstInput = fields.querySelector('input, select');
+    
+    // Basic Validation: Ensure the main field is not empty
+    if (!firstInput.value || firstInput.value === "Select Bank") {
+        alert("Please enter valid details for your selected payment method.");
+        return;
+    }
+
+    // If Card, do a simple dummy length check
+    if (method === 'card' && firstInput.value.length < 13) {
+        alert("Please enter a valid 16-digit card number.");
+        return;
+    }
+
+    btn.innerText = "Processing...";
+    btn.disabled = true;
+
+    // Simulate payment delay
+    setTimeout(() => {
+    showToast("Payment Successful!");
+    cart = [];
+    updateCartUI();
+    togglePayment(false);
+    
+    // Trigger the feedback modal after a short delay
+    setTimeout(() => {
+        toggleFeedback(true);
+    }, 1000); 
+}, 2000);
+}
+
+let currentRating = 0;
+
+function setRating(r) {
+    currentRating = r;
+    // Optional: Add CSS to highlight selected stars
+    const stars = document.querySelectorAll('#feedback-container span');
+    stars.forEach((star, index) => {
+        star.style.color = index < r ? '#00d2ff' : 'white';
+    });
+}
+
+function toggleFeedback(show) {
+    document.getElementById('feedback-container').classList.toggle('hidden', !show);
+}
+
+function submitFeedback() {
+    const text = document.getElementById('feedback-text').value;
+    if (currentRating === 0) return alert("Please select a star rating!");
+    
+    // In a real app, you would send this to a database. 
+    // For now, we store it in local storage.
+    const feedbackData = { rating: currentRating, comment: text, date: new Date() };
+    console.log("Feedback Saved:", feedbackData);
+    
+    showToast("Thank you for your feedback!");
+    toggleFeedback(false);
+}
+        renderEvents(events);
+    </script>
+
+    <footer style="background: #111; padding: 60px 8% 30px; border-top: 1px solid #222; margin-top: 50px;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 40px;">
+            <div>
+				
+                <h2 class="logo" style="margin-bottom: 20px;"><img src="Nine_Night_Event.JPEG" alt="Logo" style="height: 40px; border-radius: 5px; ">&nbsp; Nine<span>Night</span>Event</h2>
+                <p style="color: var(--text-muted); line-height: 1.6; font-size: 0.9rem;">
+                    Nine Night Event is your premium destination for discovering the most happening events in the city. 
+                    From high-energy music festivals and soul-stirring theater to laugh-out-loud comedy and tech summits, 
+                    we bring the best experiences right to your fingertips. Join our community and never miss a beat.
+                </p>
+            </div>
+            <div>
+                <h3 style="margin-bottom: 20px; color: white;">Quick Links</h3>
+                <ul style="list-style: none; color: var(--text-muted); font-size: 0.9rem;">
+                    <li style="margin-bottom: 10px; cursor: pointer;" onclick="filterEvents('All')">Browse Events</li>
+                    <li style="margin-bottom: 10px; cursor: pointer;" onclick="toggleAuth('login')">My Account</li>
+                    <li style="margin-bottom: 10px; cursor: pointer;" onclick="toggleCart()">View Cart</li>
+                </ul>
+            </div>
+            <div>
+                <h3 style="margin-bottom: 20px; color: white;">Connect With Us</h3>
+                <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 20px;">
+                    Stay updated with the latest event announcements and exclusive offers.
+                </p>
+                <div style="display: flex; gap: 20px;">
+                    <a href="https://www.instagram.com/nn_events_09?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==" target="_blank" style="color: white; font-size: 1.8rem; transition: 0.3s;" onmouseover="this.style.color='var(--primary)'" onmouseout="this.style.color='white'">
+                        <i class="fa-brands fa-instagram"></i>
+                    </a>
+                    <a href="https://l.instagram.com/?u=https%3A%2F%2Fchat.whatsapp.com%2FJhQbUEtB2BU9dVYknaWhYX%3Fmode%3Dems_share_t%26utm_source%3Dig%26utm_medium%3Dsocial%26utm_content%3Dlink_in_bio%26fbclid%3DPAZXh0bgNhZW0CMTEAc3J0YwZhcHBfaWQMMjU2MjgxMDQwNTU4AAGnn5EH-3nIf57_9EK-a6n3y2RPf-Dx1B3QPUplfnNFV7z7OdxYZcnyaWMjKoI_aem_4AcTs9EvzgqXE5YiBz-6gw&e=AT6H7R9Si6No1Vgse-1Hm5Ye9J4DRtk4frI_6CglT8wkQu1ajCDk6t4ZctxK3dTmFeyRdK0ppDiZdpHiiLKP7-b1xINyPfor--1VhmmLWSmsnKTn8-4d42DEAw" target="_blank" style="color: white; font-size: 1.8rem; transition: 0.3s;" onmouseover="this.style.color='#25D366'" onmouseout="this.style.color='white'">
+                        <i class="fa-brands fa-whatsapp"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div style="text-align: center; margin-top: 50px; padding-top: 20px; border-top: 1px solid #222; color: #555; font-size: 0.8rem;">
+            &copy; 2026 Nine Night Event. All Rights Reserved. Designed for the ultimate event experience.
+        </div>
+    </footer>
+</body>
+</html>
